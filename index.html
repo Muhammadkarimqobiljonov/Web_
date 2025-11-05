@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prompt Validation Misol</title>
+  <style>
+    body {font-family: Inter, system-ui, Arial; display:flex; height:100vh; align-items:center; justify-content:center; background:linear-gradient(135deg,#f8fafc,#eef2ff); margin:0}
+    .card{width:420px;padding:22px;border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,0.08);background:#fff}
+    h1{font-size:18px;margin:0 0 10px}
+    p{color:#334155}
+    button{margin-top:14px;padding:10px 14px;border-radius:8px;border:0;background:#6366f1;color:#fff;cursor:pointer}
+    .result{margin-top:12px;padding:12px;border-radius:8px;background:#f1f5f9;color:#0f172a}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Prompt bilan ism va yosh tekshiruvi</h1>
+    <p>Pastdagi <strong>Boshlash</strong> tugmasini bosib, sahifa sizdan prompt orqali malumot so'raydi va tekshiradi.(Tayyor bo'lsangizgina boshlang !)</p>
+    <button style="margin-bottom: 20px;" id="startBtn">Boshlash</button>
+
+    <div id="out" class="result" style="display:none"></div>
+    <div style="margin-bottom: 10px; margin-top: 20px; display: none;" id="boxs" >
+        Zudlik bilan bu havola ustiga bos Va esingda tut u yerda shar chiqadi rang barang unga etibor bilan qarab aylantir👇 <br>
+        <div style="margin-top: 10px;">
+            <a style="color: rgb(164, 4, 4);" href="https://cznull.github.io/vsbm">Meni bos bo'laqol shoshil !!!</a>
+        </div>
+    </div>
+  </div>
+
+  <script>
+    // Foydalanuvchidan ism va familya so'rab, validatsiya bajaradi.
+    // 1) Ism-familya: faqat harflar va bo'shliq, jami harflar 4 dan katta bo'lishi kerak (ya'ni 4+).
+    //    Agar son mavjud bo'lsa yoki 3 yoki kam harf bo'lsa yoki bo'sh kiritsa qayta so'raladi.
+    // 2) Yosh: faqat son, va 16 <= yosh <= 18. Agar xato bo'lsa alert ko'rsatiladi va qayta so'raladi.
+    // 3) Agar hammasi to'g'ri bo'lsa natija chiqariladi: "Seni isming Safarov qilich ekanligini bilaman" (foydalanuvchi talabiga binoan).
+
+    const startBtn = document.getElementById('startBtn')
+    const out = document.getElementById('out')
+
+    function askNameFamily() {
+      while (true) {
+        // prompt orqali so'raymiz
+        const input = prompt('Promt: Iltimos ismingiz va familyangizni kiriting:')
+        // Agar Cancel bosilsa yoki null qaytsa, promptni bekor qilmasdan yana so'raymiz
+        if (input === null) {
+          // foydalanuvchi Cancel bosdi — biz uni yana qayta so'rab turamiz (talab bo'yicha)
+          continue
+        }
+        const trimmed = input.trim()
+        // Tekshiruv: bo'sh bo'lmasin
+        if (trimmed === '') {
+          alert("Bo'sh qoldirmang — ism va familyani kiriting.")
+          continue
+        }
+        // Tekshiruv: faqat harflar va bo'shliq bo'lsin
+        // Quyidagi regex faqat lotin va kirill simvollarni emas, balki barcha alifbodagi harflarni qamrab olmaydi,
+        // lekin odatda [A-Za-zА-Яа-яЁёĞÜŞİÖÇğüşıöç] kabi kiritish lozim. Bu yerda har qanday unicode harf (
+        // \p{L}) va bo'shliqni ishlatamiz. Regex uchun u flag "u" bilan ishlatiladi.
+        const lettersOnly = /^([\p{L}]+\s?)+$/u
+        if (!lettersOnly.test(trimmed)) {
+          alert('Faqat harflar va bo\'shliq yozing (raqam yoki belgilar yoq).')
+          continue
+        }
+        // Endi jami harflar sonini hisoblash (bo'shliqlarni hisoblamaymiz)
+        const lettersCount = trimmed.replace(/\s+/g, '').length
+        if (lettersCount <= 3) {
+          alert('Ism va familya kamida 4 ta harfdan iborat bo\'lishi kerak.')
+          continue
+        }
+        // Agar hammasi to'g'ri bo'lsa, qaytaramiz
+        return trimmed
+      }
+    }
+
+    function askAge() {
+      while (true) {
+        const input = prompt('Promt: Iltimos yoshingizni kiriting (faqat son):')
+        if (input === null) {
+          // Cancel bosilsa yana so'raymiz
+          continue
+        }
+        const trimmed = input.trim()
+        if (trimmed === '') {
+          alert('Bo\'sh qoldirmang — yoshni yozing.')
+          continue
+        }
+        // Agar harflar yoki belgilar bo'lsa - qabul qilmaymiz
+        if (!/^[0-9]+$/.test(trimmed)) {
+          alert('Iltimos faqat raqam kiriting. Harflar qabul qilinmaydi.')
+          continue
+        }
+        const n = parseInt(trimmed, 10)
+        // Talabga binoan: agar 16 dan kichik yoki 18 dan katta bo'lsa qayta so'raladi
+        if (n < 16 || n > 18) {
+          alert('To\'g\'ri yoshingizni yozing.')
+          continue
+        }
+        return n
+      }
+    }
+    let boxs = document.getElementById('boxs')
+
+    startBtn.addEventListener('click', () => {
+        boxs.style.display = 'block'
+      out.style.display = 'none'
+      // 1) Ism va familya
+      const nameFamily = askNameFamily()
+      // 2) Yosh
+      const age = askAge()
+
+      // 3) Natija
+      const finalMsg = `Seni isming Safarov qilich ekanligini bilaman oytavog Qisqa gapiraman zudlik bilan ekranga qara havola ustiga bos sen bilan hazillashayotganim yo'q telefoning selfi kamerasi nmaga chang azgina tozala kamereni hira olmasin sen hira ko'rinma. Shunchaki ok ni bos va havola chiqadi boshlashning pasida. Bu saytni o'chirishga harakat qilma'`
+      // Sahifada ham chiqaramiz va alert bilan ham ko'rsatamiz
+      out.textContent = `Siz kiritgan: ${nameFamily} — Yoshingiz: ${age}.\n${finalMsg}`
+      out.style.display = 'block'
+      alert(finalMsg)
+    })
+
+  </script>
+</body>
+</html>
